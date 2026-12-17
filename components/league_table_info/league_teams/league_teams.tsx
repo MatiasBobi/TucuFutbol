@@ -1,25 +1,17 @@
-import { ScreenContainer } from "@/components/ui/ScreenContainer";
-import { useGetTeams } from "@/hooks/getImagesTeam/useGetTeams";
-import { BracketStage, TableGroup } from "@/types/league_full_info";
-import {
-  Dimensions,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  View,
-} from "react-native";
-import { TeamLink } from "./team/team_link";
-
-const { height } = Dimensions.get("window"); // Dimensiones del dispositivo.
+import { ScreenContainer } from '@/components/ui/ScreenContainer';
+import { useGetTeams } from '@/hooks/getImagesTeam/useGetTeams';
+import { BracketStage, TableGroup } from '@/types/league_full_info';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { TeamLink } from './team/team_link';
 
 export const LeagueTeams = ({
   teams,
   typeInfo,
 }: {
   teams: TableGroup[] | BracketStage[];
-  typeInfo: "table" | "brackets";
+  typeInfo: 'table' | 'brackets';
 }) => {
-  /* Interfaz para el array que recibimos de los equipos, */
+  /* Interfaz para los equipos */
   interface teams_types {
     id: string;
     name: string;
@@ -27,7 +19,7 @@ export const LeagueTeams = ({
     url_name: string | undefined;
   }
 
-  /* Extraer los equipos y separarlos si es por grupos o por brackets, brackets es en caso de que la liga no contenga grupos por ejemplo Copa Argentina. */
+  /* Extraer los equipos */
   let allTeams: teams_types[] = useGetTeams(
     teams as TableGroup[],
     teams as BracketStage[],
@@ -48,10 +40,12 @@ export const LeagueTeams = ({
       <View style={styles.container}>
         <FlatList
           contentContainerStyle={styles.teamsContainer}
+          columnWrapperStyle={styles.teamRow}
           data={allTeams}
           keyExtractor={(item) => item.id}
           numColumns={3}
           renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
         />
       </View>
     </ScreenContainer>
@@ -60,34 +54,33 @@ export const LeagueTeams = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 20,
     flex: 1,
-    width: "100%",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-around",
-    alignItems: "flex-start",
-    paddingHorizontal: 10,
+    width: '100%',
+    paddingHorizontal: 5,
+    paddingTop: 12,
   },
+
   teamsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-around",
-    alignItems: "flex-start",
+    paddingBottom: 20,
   },
+
+  teamRow: {
+    justifyContent: 'space-between',
+    alignItems: 'stretch',
+    marginBottom: 13,
+  },
+
   team_info: {
-    height: height * 0.15,
-    marginBottom: 12,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#8c98bc",
-    borderRadius: 12,
-    elevation: 3,
-    marginRight: 3,
+    width: '31.5%',
+    minWidth: 0,
+    borderRadius: 17,
+    overflow: 'hidden',
   },
+
   pressed: {
-    opacity: 0.7,
-    transform: [{ scale: 0.96 }],
+    opacity: 0.78,
+    transform: [{ scale: 0.97 }],
   },
 });
+
 export default LeagueTeams;

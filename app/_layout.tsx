@@ -1,11 +1,11 @@
-import { Colors } from "@/constants/colors/colors";
-import useAppUpdate from "@/hooks/checkUpdates/useAppUpdate";
-import { useAndroidNotificationPermission } from "@/hooks/notifications/useNotificationsPermissions";
-import { Ionicons } from "@expo/vector-icons";
-import messaging from "@react-native-firebase/messaging";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
-import { useEffect, useState } from "react";
+import { Colors } from '@/constants/colors/colors';
+import useAppUpdate from '@/hooks/checkUpdates/useAppUpdate';
+import { useAndroidNotificationPermission } from '@/hooks/notifications/useNotificationsPermissions';
+import { Ionicons } from '@expo/vector-icons';
+import messaging from '@react-native-firebase/messaging';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Stack } from 'expo-router';
+import { useEffect, useState } from 'react';
 import {
   Modal,
   Pressable,
@@ -13,8 +13,8 @@ import {
   StyleSheet,
   Text,
   View,
-} from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+} from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const queryClient = new QueryClient();
 
@@ -48,7 +48,7 @@ export default function RootLayout() {
 
       return unsubscribe;
     } catch (error) {
-      console.log("Error configurando FCM:", error);
+      console.log('Error configurando FCM:', error);
     }
   };
 
@@ -163,30 +163,30 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "center",
-    alignItems: "center",
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   overlayPressable: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
   },
   modalContent: {
-    width: "100%",
+    width: '100%',
     padding: 20,
-    alignItems: "center",
+    alignItems: 'center',
   },
   modalContainer: {
     backgroundColor: Colors.WHITE_GRAY,
     borderRadius: 20,
     padding: 24,
-    width: "100%",
+    width: '100%',
     maxWidth: 340,
-    alignItems: "center",
-    shadowColor: "#000",
+    alignItems: 'center',
+    shadowColor: '#000',
     shadowOffset: {
       width: 0,
       height: 2,
@@ -203,33 +203,33 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    fontWeight: "bold",
-    textAlign: "center",
+    fontWeight: 'bold',
+    textAlign: 'center',
     marginBottom: 12,
     color: Colors.LIGHT_BLACK,
   },
   message: {
     fontSize: 16,
-    textAlign: "center",
+    textAlign: 'center',
     color: Colors.LIGHT_BLACK,
     lineHeight: 22,
     marginBottom: 24,
   },
   buttonsContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
     gap: 12,
-    width: "100%",
+    width: '100%',
   },
   button: {
     flex: 1,
     paddingVertical: 14,
     paddingHorizontal: 20,
     borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     minWidth: 120,
-    transitionDuration: "200ms",
+    transitionDuration: '200ms',
   },
   buttonPressed: {
     opacity: 0.8,
@@ -242,23 +242,23 @@ const styles = StyleSheet.create({
   },
   laterButtonText: {
     color: Colors.LIGHT_BLACK,
-    fontWeight: "600",
+    fontWeight: '600',
     fontSize: 16,
   },
   activateButton: {
     backgroundColor: Colors.ACTIVATE_BUTTON_NOTI,
   },
   activateButtonText: {
-    color: "white",
-    fontWeight: "600",
+    color: 'white',
+    fontWeight: '600',
     fontSize: 16,
   },
   settingsButton: {
     backgroundColor: Colors.SETTINGS_BUTTON,
   },
   settingsButtonText: {
-    color: "white",
-    fontWeight: "600",
+    color: 'white',
+    fontWeight: '600',
     fontSize: 16,
   },
 });

@@ -1,8 +1,8 @@
-import { LeagueTableToday } from "@/components/today/table_today";
-import { Colors } from "@/constants/colors/colors";
-import useToday from "@/hooks/today_data/useTodayData";
-import { League, TodayMatches } from "@/types/todayMatches";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { LeagueTableToday } from '@/components/today/table_today';
+import { Colors } from '@/constants/colors/colors';
+import useToday from '@/hooks/today_data/useTodayData';
+import { League, TodayMatches } from '@/types/todayMatches';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   FlatList,
@@ -11,22 +11,23 @@ import {
   StyleSheet,
   Text,
   View,
-} from "react-native";
-import { RFValue } from "react-native-responsive-fontsize";
+} from 'react-native';
+import { RFValue } from 'react-native-responsive-fontsize';
 
+// Skeleton de un partido
 const SkeletonMatch = () => {
-  const opacity = useRef(new Animated.Value(0.3)).current;
+  const opacity = useRef(new Animated.Value(0.35)).current;
 
   useEffect(() => {
     Animated.loop(
       Animated.sequence([
         Animated.timing(opacity, {
-          toValue: 1,
+          toValue: 0.8,
           duration: 700,
           useNativeDriver: true,
         }),
         Animated.timing(opacity, {
-          toValue: 0.3,
+          toValue: 0.35,
           duration: 700,
           useNativeDriver: true,
         }),
@@ -34,29 +35,13 @@ const SkeletonMatch = () => {
     ).start();
   }, []);
 
-  return (
-    <Animated.View
-      style={{
-        height: 80,
-        backgroundColor: "#1b2a57",
-        borderRadius: 10,
-        marginBottom: 10,
-        opacity,
-      }}
-    />
-  );
+  return <Animated.View style={[styles.skeletonMatch, { opacity }]} />;
 };
 
+// Skeleton de una liga
 const SkeletonLeague = () => (
-  <View style={{ padding: 10, marginBottom: 20 }}>
-    <View
-      style={{
-        height: 50,
-        backgroundColor: "#141c34",
-        borderRadius: 8,
-        marginBottom: 10,
-      }}
-    />
+  <View style={styles.skeletonLeague}>
+    <View style={styles.skeletonLeagueHeader} />
     <SkeletonMatch />
     <SkeletonMatch />
     <SkeletonMatch />
@@ -65,16 +50,17 @@ const SkeletonLeague = () => (
 
 export default function HomeScreen() {
   const [selectedDay, setSelectedDay] = useState<
-    "yesterday" | "today" | "tomorrow"
-  >("today");
+    'yesterday' | 'today' | 'tomorrow'
+  >('today');
 
   const days = [
-    { key: "yesterday", label: "Ayer" },
-    { key: "today", label: "Hoy" },
-    { key: "tomorrow", label: "Mañana" },
+    { key: 'yesterday', label: 'Ayer' },
+    { key: 'today', label: 'Hoy' },
+    { key: 'tomorrow', label: 'Mañana' },
   ];
 
   const { data, isLoading, error, isFetching, refetch } = useToday(selectedDay);
+
   const [lastData, setLastData] = useState<TodayMatches | null>(null);
   const [showSkeleton, setShowSkeleton] = useState(false);
 
@@ -91,7 +77,7 @@ export default function HomeScreen() {
     [],
   );
 
-  const handleDayChange = (day: "yesterday" | "today" | "tomorrow") => {
+  const handleDayChange = (day: 'yesterday' | 'today' | 'tomorrow') => {
     //setLastData(null);
     setShowSkeleton(true);
     setSelectedDay(day);
@@ -99,79 +85,73 @@ export default function HomeScreen() {
 
   const oneTimeLoading = (isLoading && !lastData) || showSkeleton;
 
-  /* Verifica si se esta cargando por primera vez, una vez cargado ya no muestra el mensaje de cargando sino data vieja.*/
+  // Primera carga
   if (oneTimeLoading) {
     return (
       <View style={styles.container}>
-        <View style={styles.leagueDataDays_Container}>
-          {days.map((day) => (
-            <Pressable
-              key={day.key}
-              onPress={() =>
-                handleDayChange(day.key as "yesterday" | "today" | "tomorrow")
-              }
-              style={[
-                styles.matchesDay_container,
-                {
-                  backgroundColor:
-                    selectedDay === day.key ? Colors.YELLOW_GOAL : "#1b2a57",
-                },
-              ]}
-            >
-              <Text
-                style={{
-                  color:
-                    selectedDay === day.key
-                      ? Colors.WHITE_GRAY
-                      : Colors.WHITE_GRAY,
-                  fontWeight: "bold",
-                  fontSize: RFValue(14),
-                }}
+        <View style={styles.daysWrapper}>
+          <View style={styles.leagueDataDays_Container}>
+            {days.map((day) => (
+              <Pressable
+                key={day.key}
+                onPress={() =>
+                  handleDayChange(day.key as 'yesterday' | 'today' | 'tomorrow')
+                }
+                style={[
+                  styles.matchesDay_container,
+                  selectedDay === day.key && styles.selectedDay,
+                ]}
               >
-                {day.label}
-              </Text>
-            </Pressable>
-          ))}
+                <Text
+                  style={[
+                    styles.dayText,
+                    selectedDay === day.key && styles.selectedDayText,
+                  ]}
+                >
+                  {day.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
-        <SkeletonLeague />
-        <SkeletonLeague />
-        <SkeletonLeague />
+
+        <View style={styles.skeletonContent}>
+          <SkeletonLeague />
+          <SkeletonLeague />
+          <SkeletonLeague />
+        </View>
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-      <View style={styles.leagueDataDays_Container}>
-        {days.map((day) => (
-          <Pressable
-            key={day.key}
-            onPress={() =>
-              handleDayChange(day.key as "yesterday" | "today" | "tomorrow")
-            }
-            style={[
-              styles.matchesDay_container,
-              {
-                backgroundColor:
-                  selectedDay === day.key ? Colors.YELLOW_GOAL : "#1b2a57",
-              },
-            ]}
-          >
-            <Text
-              style={{
-                color:
-                  selectedDay === day.key
-                    ? Colors.WHITE_GRAY
-                    : Colors.WHITE_GRAY,
-                fontWeight: "bold",
-                fontSize: RFValue(14),
-              }}
+      <View style={styles.daysWrapper}>
+        <View style={styles.leagueDataDays_Container}>
+          {days.map((day) => (
+            <Pressable
+              key={day.key}
+              onPress={() =>
+                handleDayChange(day.key as 'yesterday' | 'today' | 'tomorrow')
+              }
+              style={[
+                styles.matchesDay_container,
+                selectedDay === day.key && styles.selectedDay,
+              ]}
             >
-              {day.label}
-            </Text>
-          </Pressable>
-        ))}
+              <Text
+                style={[
+                  styles.dayText,
+                  selectedDay === day.key && styles.selectedDayText,
+                ]}
+              >
+                {day.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
+
       {error && !lastData && (
         <View style={styles.loadingContainer}>
           <Text style={styles.errorText}>
@@ -179,18 +159,20 @@ export default function HomeScreen() {
           </Text>
         </View>
       )}
+
       {lastData && (
         <FlatList
           data={data?.leagues}
           keyExtractor={(item) => item.id.toString()}
           renderItem={renderMatches}
           contentContainerStyle={styles.contentContainer}
+          showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
               refreshing={isFetching}
               onRefresh={() => refetch()}
-              colors={[Colors.YELLOW_GOAL]} // Android
-              tintColor={Colors.YELLOW_GOAL} // iOS
+              colors={[Colors.YELLOW_GOAL]}
+              tintColor={Colors.YELLOW_GOAL}
             />
           }
         />
@@ -202,41 +184,109 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.DARK_BLUE,
+    backgroundColor: '#0B1423',
   },
+
+  // Selector de días
+  daysWrapper: {
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 14,
+    backgroundColor: '#101C2D',
+    borderBottomWidth: 1,
+    borderBottomColor: '#202D42',
+  },
+
+  leagueDataDays_Container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    backgroundColor: '#1A2638',
+    borderRadius: 30,
+    padding: 5,
+  },
+
+  matchesDay_container: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 43,
+    paddingHorizontal: 5,
+    paddingVertical: 10,
+    borderRadius: 25,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'transparent',
+  },
+
+  selectedDay: {
+    backgroundColor: '#F5C94C',
+    shadowColor: '#F5C94C',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+
+  dayText: {
+    color: '#B9C5D7',
+    fontWeight: '600',
+    fontSize: RFValue(14),
+    textAlign: 'center',
+  },
+
+  selectedDayText: {
+    color: '#172033',
+    fontWeight: '800',
+  },
+
+  // Lista de ligas
   contentContainer: {
-    paddingBottom: 20,
+    paddingTop: 8,
+    paddingBottom: 24,
   },
+
   loadingContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: Colors.DARK_BLUE,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 25,
+    backgroundColor: '#0B1423',
   },
-  loadingText: {
-    fontSize: RFValue(20),
-    fontWeight: "bold",
-    color: Colors.YELLOW_LIGHT,
-  },
+
   errorText: {
-    fontSize: RFValue(36),
-    fontWeight: "bold",
-    color: "red",
-    textAlign: "center",
+    fontSize: RFValue(16),
+    fontWeight: '600',
+    color: '#FF7272',
+    textAlign: 'center',
   },
-  matchesDay_container: {
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderRadius: 10,
-    minWidth: 100,
-    alignItems: "center",
-    justifyContent: "center",
+
+  // Skeletons
+  skeletonContent: {
+    paddingTop: 12,
   },
-  leagueDataDays_Container: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 10,
-    minHeight: 40,
-    marginBottom: 20,
+
+  skeletonLeague: {
+    paddingHorizontal: 14,
+    marginBottom: 24,
+  },
+
+  skeletonLeagueHeader: {
+    height: 65,
+    backgroundColor: '#18263A',
+    borderRadius: 16,
+    marginBottom: 12,
+  },
+
+  skeletonMatch: {
+    height: 110,
+    backgroundColor: '#263750',
+    borderRadius: 17,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#34445C',
   },
 });

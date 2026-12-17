@@ -1,15 +1,16 @@
-import { Colors } from "@/constants/colors/colors";
-import { SquadGroup } from "@/types/team_info";
-import { Dimensions, StyleSheet, Text, View } from "react-native";
-import { RFValue } from "react-native-responsive-fontsize";
-
-const { width } = Dimensions.get("window");
+import { Colors } from '@/constants/colors/colors';
+import { SquadGroup } from '@/types/team_info';
+import { StyleSheet, Text, View } from 'react-native';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 const SquadTable = ({ squad }: { squad: SquadGroup }) => {
   return (
     <View style={styles.container}>
       <View style={styles.section_header}>
+        <View style={styles.sectionDot} />
         <Text style={styles.section_header_text}>{squad.name}</Text>
+        <View style={styles.sectionLine} />
+        <Text style={styles.sectionCount}>{squad.rows?.length ?? 0}</Text>
       </View>
 
       {squad.rows.map((player, index) => (
@@ -18,21 +19,16 @@ const SquadTable = ({ squad }: { squad: SquadGroup }) => {
           style={[
             styles.player_row,
             {
-              backgroundColor:
-                index % 2 === 0
-                  ? Colors.LIGHT_BLUE_DARK
-                  : Colors.DARK_BLUE_PLAYOFFS,
+              backgroundColor: index % 2 === 0 ? '#172F4A' : '#142A43',
             },
           ]}
         >
-          {/* Número */}
           <View style={styles.num_container}>
             <Text style={styles.num_text}>
-              {player?.entity?.object?.num ?? "-"}
+              {player?.entity?.object?.num ?? '-'}
             </Text>
           </View>
 
-          {/* Nombre */}
           <View style={styles.name_container}>
             <Text
               style={styles.name_text}
@@ -43,17 +39,15 @@ const SquadTable = ({ squad }: { squad: SquadGroup }) => {
             </Text>
           </View>
 
-          {/* Edad */}
           <View style={styles.stat_container}>
             <Text style={styles.stat_text}>
-              {player?.entity?.object?.age ?? "-"}
+              {player?.entity?.object?.age ?? '-'}
             </Text>
           </View>
 
-          {/* Altura */}
           <View style={styles.stat_container}>
             <Text style={styles.stat_text}>
-              {player?.entity?.object?.height ?? "-"}
+              {player?.entity?.object?.height ?? '-'}
             </Text>
           </View>
         </View>
@@ -64,60 +58,87 @@ const SquadTable = ({ squad }: { squad: SquadGroup }) => {
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 8,
-    width: "100%",
+    width: '100%',
   },
 
   section_header: {
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    backgroundColor: Colors.DARK_BLUE,
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.YELLOW_LIGHT,
-    marginVertical: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    paddingVertical: 12,
+    paddingHorizontal: 13,
+    backgroundColor: '#152D48',
+    marginTop: 3,
   },
+
+  sectionDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: Colors.YELLOW_LIGHT,
+  },
+
   section_header_text: {
-    fontSize: RFValue(14),
-    fontWeight: "bold",
+    fontSize: RFValue(12),
+    fontWeight: '900',
     color: Colors.YELLOW_LIGHT,
-    letterSpacing: 1,
+    letterSpacing: 0.6,
+  },
+
+  sectionLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+  },
+
+  sectionCount: {
+    color: '#819BB7',
+    fontSize: RFValue(11),
+    fontWeight: '800',
   },
 
   player_row: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 53,
+    paddingVertical: 10,
     paddingHorizontal: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.DARK_BLUE,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: 'rgba(255,255,255,0.07)',
   },
+
   num_container: {
-    width: width * 0.1,
-    alignItems: "center",
+    width: 38,
+    alignItems: 'center',
   },
+
   num_text: {
-    fontSize: RFValue(13),
-    color: Colors.GRAY_LIGHT,
-    fontWeight: "bold",
+    fontSize: RFValue(12),
+    color: '#83A6C9',
+    fontWeight: '900',
   },
+
   name_container: {
     flex: 1,
     paddingLeft: 8,
-    paddingRight: 4,
+    paddingRight: 5,
   },
+
   name_text: {
-    fontSize: RFValue(14),
-    fontWeight: "bold",
+    fontSize: RFValue(13),
+    fontWeight: '700',
     color: Colors.WHITE_GRAY,
   },
+
   stat_container: {
-    width: width * 0.15,
-    alignItems: "center",
+    width: 49,
+    alignItems: 'center',
   },
+
   stat_text: {
-    fontSize: RFValue(13),
-    fontWeight: "bold",
-    color: Colors.YELLOW_LIGHT,
+    fontSize: RFValue(12),
+    fontWeight: '800',
+    color: '#C5D8EB',
   },
 });
 

@@ -1,15 +1,14 @@
-import { Colors } from "@/constants/colors/colors";
-import { head_to_head } from "@/types/game_info";
-import { Image } from "expo-image";
-import { Dimensions, StyleSheet, Text, View } from "react-native";
-import { RFValue } from "react-native-responsive-fontsize";
+import { Colors } from '@/constants/colors/colors';
+import { head_to_head } from '@/types/game_info';
+import { Image } from 'expo-image';
+import { StyleSheet, Text, View } from 'react-native';
+import { RFValue } from 'react-native-responsive-fontsize';
 
 type teamInfo = {
   name: string;
   id: string | undefined;
 };
 
-const { width, height } = Dimensions.get("window");
 const MatchVersus = ({
   headtohead,
   team1Info,
@@ -19,108 +18,116 @@ const MatchVersus = ({
   team1Info: teamInfo;
   team2Info: teamInfo;
 }) => {
+  const renderTeam = (team: teamInfo, wins: number, side: 'left' | 'right') => (
+    <View style={styles.summary_team}>
+      <View style={styles.logo_container}>
+        <Image
+          source={{
+            uri: `https://api.promiedos.com.ar/images/team/${team.id}/2`,
+          }}
+          style={styles.team_logo}
+          contentFit="contain"
+        />
+      </View>
+
+      <Text style={styles.summary_team_name} numberOfLines={2}>
+        {team.name}
+      </Text>
+
+      <Text style={styles.wins_number}>{wins}</Text>
+      <Text style={styles.summary_label}>Victorias</Text>
+    </View>
+  );
+
   return (
     <View style={styles.container}>
-      <View>
-        <Text style={styles.historial_text}>Ultimos enfrentamientos</Text>
-      </View>
-      <View>
-        <View style={styles.teams_historial_container}>
-          <View style={styles.team_container}>
-            <Image
-              source={{
-                uri: `https://api.promiedos.com.ar/images/team/${team1Info.id}/2`,
-              }}
-              style={{ width: 40, height: 40 }}
-              contentFit="contain"
-            />
-            <View style={styles.name_team_container}>
-              <Text style={styles.team_name_text}>{team1Info.name}</Text>
-            </View>
-
-            <View style={styles.versus_container}>
-              <Text style={styles.wins_text_number}>
-                {headtohead.home_wins}{" "}
-              </Text>
-
-              <Text style={styles.wins_text}>Victorias</Text>
-            </View>
-          </View>
-          <View style={styles.draw_container}>
-            <View style={styles.draw_versus_container}>
-              <Text style={styles.draw_text_number}>{headtohead.draws} </Text>
-              <Text style={styles.wins_text}>Empates</Text>
-            </View>
-          </View>
-          <View style={styles.team_container}>
-            <Image
-              source={{
-                uri: `https://api.promiedos.com.ar/images/team/${team2Info.id}/2`,
-              }}
-              style={{ width: 40, height: 40 }}
-              contentFit="contain"
-            />
-            <View style={styles.name_team_container}>
-              <Text style={styles.team_name_text}>{team2Info.name}</Text>
-            </View>
-
-            <View style={styles.versus_container}>
-              <Text style={styles.wins_text_number}>
-                {headtohead.away_wins}{" "}
-              </Text>
-              <Text style={styles.wins_text}>Victorias</Text>
-            </View>
+      <View style={styles.card}>
+        {/* Encabezado */}
+        <View style={styles.header_container}>
+          <View style={styles.header_accent} />
+          <View style={styles.header_text_container}>
+            <Text style={styles.title}>Historial entre equipos</Text>
+            <Text style={styles.subtitle}>
+              Últimos enfrentamientos directos
+            </Text>
           </View>
         </View>
-        <View style={styles.historial_container_matches}>
+
+        {/* Resumen de enfrentamientos */}
+        <View style={styles.summary_container}>
+          {renderTeam(team1Info, headtohead.home_wins, 'left')}
+
+          <View style={styles.draw_container}>
+            <View style={styles.draw_circle}>
+              <Text style={styles.draw_number}>{headtohead.draws}</Text>
+            </View>
+            <Text style={styles.draw_label}>Empates</Text>
+          </View>
+
+          {renderTeam(team2Info, headtohead.away_wins, 'right')}
+        </View>
+
+        {/* Separador */}
+        <View style={styles.section_divider}>
+          <View style={styles.divider_line} />
+          <Text style={styles.section_label}>PARTIDOS ANTERIORES</Text>
+          <View style={styles.divider_line} />
+        </View>
+
+        {/* Historial de partidos */}
+        <View style={styles.matches_list}>
           {headtohead?.games?.map((match, index) => {
             const team1Win = match.scores?.[0] > match.scores?.[1];
             const team2Win = match.scores?.[1] > match.scores?.[0];
+
             return (
-              <View key={match?.id} style={styles.match_container}>
-                <View style={styles.team_container_matchs}>
-                  <Text style={styles.team_name}>
-                    {match?.teams?.[0]?.short_name}
-                  </Text>
-                </View>
-                <View style={styles.match_info_container}>
-                  <Text
-                    style={[
-                      styles.text_info_text,
-                      { fontSize: RFValue(12), color: Colors.YELLOW_LIGHT },
-                    ]}
-                  >
+              <View key={match?.id ?? index} style={styles.match_card}>
+                <View style={styles.match_league_container}>
+                  <Text style={styles.match_league} numberOfLines={1}>
                     {match?.league?.name}
                   </Text>
-                  <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <Text
-                      style={[
-                        styles.text_info_text,
-                        team1Win && styles.wins_text_number,
-                        { fontSize: RFValue(16) },
-                      ]}
-                    >
-                      {match?.scores?.[0]}
-                    </Text>
-                    <Text style={styles.text_info_text}> - </Text>
-                    <Text
-                      style={[
-                        styles.text_info_text,
-                        team2Win && styles.wins_text_number,
-                        { fontSize: RFValue(16) },
-                      ]}
-                    >
-                      {match?.scores?.[1]}
+                </View>
+
+                <View style={styles.match_content}>
+                  <View style={styles.match_team}>
+                    <Text style={styles.match_team_name} numberOfLines={2}>
+                      {match?.teams?.[0]?.short_name}
                     </Text>
                   </View>
-                  <Text style={styles.text_info_text}>
-                    {match?.start_time?.split(" ")?.[0]}
-                  </Text>
-                </View>
-                <View style={styles.team_container_matchs}>
-                  <Text style={styles.team_name}>
-                    {match?.teams?.[1]?.short_name}
-                  </Text>
+
+                  <View style={styles.match_result}>
+                    <View style={styles.score_container}>
+                      <Text
+                        style={[
+                          styles.score_text,
+                          team1Win && styles.winner_score,
+                        ]}
+                      >
+                        {match?.scores?.[0]}
+                      </Text>
+
+                      <Text style={styles.score_separator}>-</Text>
+
+                      <Text
+                        style={[
+                          styles.score_text,
+                          team2Win && styles.winner_score,
+                        ]}
+                      >
+                        {match?.scores?.[1]}
+                      </Text>
+                    </View>
+
+                    <Text style={styles.match_date}>
+                      {match?.start_time?.split(' ')?.[0]}
+                    </Text>
+                  </View>
+
+                  <View style={styles.match_team}>
+                    <Text style={styles.match_team_name} numberOfLines={2}>
+                      {match?.teams?.[1]?.short_name}
+                    </Text>
+                  </View>
                 </View>
               </View>
             );
@@ -133,92 +140,238 @@ const MatchVersus = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 10,
-    width: width * 0.95,
-    maxWidth: width * 0.99,
-    alignItems: "center",
-    justifyContent: "center",
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
+    marginVertical: 10,
   },
-  teams_historial_container: {
-    flexDirection: "row",
 
-    minHeight: height * 0.15,
-    maxHeight: height * 0.3,
-    alignItems: "center",
-    justifyContent: "center",
-    width: "100%",
+  card: {
+    backgroundColor: '#14243A',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#29476B',
+    padding: 15,
+    overflow: 'hidden',
   },
-  team_container: {
-    width: "40%",
-    height: "100%",
-    alignItems: "center",
-    justifyContent: "center",
+
+  header_container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+    marginBottom: 18,
   },
+
+  header_accent: {
+    width: 4,
+    height: 35,
+    borderRadius: 5,
+    backgroundColor: '#38BDF8',
+  },
+
+  header_text_container: {
+    flex: 1,
+    gap: 3,
+  },
+
+  title: {
+    fontSize: RFValue(17),
+    fontWeight: 'bold',
+    color: Colors.WHITE_GRAY,
+  },
+
+  subtitle: {
+    fontSize: RFValue(11),
+    color: '#8298B2',
+  },
+
+  summary_container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#0F1E31',
+    borderRadius: 15,
+    paddingVertical: 17,
+    paddingHorizontal: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(56,189,248,0.12)',
+  },
+
+  summary_team: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  logo_container: {
+    width: 57,
+    height: 57,
+    borderRadius: 29,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(56,189,248,0.09)',
+    borderWidth: 1,
+    borderColor: 'rgba(56,189,248,0.20)',
+    marginBottom: 9,
+  },
+
+  team_logo: {
+    width: 39,
+    height: 39,
+  },
+
+  summary_team_name: {
+    fontSize: RFValue(11),
+    color: Colors.WHITE_GRAY,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    minHeight: 30,
+    paddingHorizontal: 3,
+  },
+
+  wins_number: {
+    fontSize: RFValue(23),
+    color: '#38C98B',
+    fontWeight: '900',
+    marginTop: 5,
+  },
+
+  summary_label: {
+    fontSize: RFValue(10),
+    color: '#91A5BC',
+    fontWeight: '600',
+  },
+
   draw_container: {
-    width: "20%",
+    width: 65,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  versus_container: {
-    flexDirection: "row",
+
+  draw_circle: {
+    width: 43,
+    height: 43,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(234,179,8,0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(234,179,8,0.30)',
   },
-  name_team_container: {
-    width: "70%",
-  },
-  draw_versus_container: {
-    flexDirection: "column",
-    alignItems: "center",
-    minWidth: "100%",
-  },
-  team_name_text: {
-    textAlign: "center",
-    color: Colors.WHITE_GRAY,
-  },
-  wins_text_number: {
-    color: Colors.GREEN_WIN,
-  },
-  wins_text: {
-    color: Colors.WHITE_GRAY,
-    textAlign: "center",
-  },
-  draw_text_number: {
+
+  draw_number: {
     color: Colors.YELLOW_LIGHT,
+    fontSize: RFValue(17),
+    fontWeight: 'bold',
   },
-  historial_text: {
-    fontSize: 24,
+
+  draw_label: {
+    color: '#91A5BC',
+    fontSize: RFValue(9),
+    fontWeight: '600',
+    marginTop: 6,
+  },
+
+  section_divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 22,
+    marginBottom: 13,
+  },
+
+  divider_line: {
+    flex: 1,
+    height: 1,
+    backgroundColor: 'rgba(148,163,184,0.16)',
+  },
+
+  section_label: {
+    color: '#8298B2',
+    fontSize: 9,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+  },
+
+  matches_list: {
+    gap: 9,
+  },
+
+  match_card: {
+    backgroundColor: '#1A304A',
+    borderRadius: 12,
+    padding: 11,
+    borderWidth: 1,
+    borderColor: 'rgba(148,163,184,0.10)',
+  },
+
+  match_league_container: {
+    alignItems: 'center',
+    marginBottom: 9,
+  },
+
+  match_league: {
+    color: '#8CA5C1',
+    fontSize: RFValue(10),
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+
+  match_content: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 5,
+  },
+
+  match_team: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  match_team_name: {
     color: Colors.WHITE_GRAY,
-    textAlign: "center",
-    fontWeight: "bold",
+    fontSize: RFValue(12),
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
-  historial_container_matches: {
-    width: width * 0.95,
+
+  match_result: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 75,
   },
-  match_container: {
-    flexDirection: "row",
-    minHeight: height * 0.15,
-    maxHeight: height * 0.3,
-    width: "100%",
-    justifyContent: "space-around",
-    backgroundColor: Colors.LIGHT_BLUE_DARK,
-    marginBottom: 10,
+
+  score_container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 9,
   },
-  team_container_matchs: {
-    width: "20%",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 5,
+
+  score_text: {
+    color: '#C4D0DF',
+    fontSize: RFValue(19),
+    fontWeight: 'bold',
   },
-  match_info_container: {
-    width: "60%",
-    alignItems: "center",
-    justifyContent: "space-evenly",
+
+  winner_score: {
+    color: '#38C98B',
   },
-  team_name: {
-    color: Colors.YELLOW_LIGHT,
-    textAlign: "center",
+
+  score_separator: {
+    color: '#647D99',
+    fontSize: RFValue(15),
+    fontWeight: 'bold',
   },
-  text_info_text: {
-    fontSize: RFValue(14),
-    textAlign: "center",
-    color: Colors.WHITE_GRAY,
+
+  match_date: {
+    color: '#8298B2',
+    fontSize: RFValue(10),
+    marginTop: 5,
   },
 });
 
